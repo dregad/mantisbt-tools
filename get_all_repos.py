@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 
-# Github module https://github.com/jacquev6/PyGithub
+# Github module https://github.com/PyGithub/PyGithub
 from github import Github, Auth
 
 # MantisBT scripts config

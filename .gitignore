@@ -1,5 +1,6 @@
 # Local configurations overrides
 config.yml
+http-client.private.env.json
 
 # Python
 /venv/
