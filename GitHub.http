@@ -1,0 +1,6 @@
+### GET request to example server
+GET https://api.github.com/orgs/mantisbt-plugins/personal-access-tokens
+Authorization: ${{TOKEN}}
+Accept: application/vnd.github+json
+
+
