@@ -11,17 +11,19 @@ import subprocess
 import sys
 import glob
 from os import path
+from pathlib import Path
+
 
 # ---------------------------------------------------------------------
 
 # Directory where ChannelLogger stores the raw IRC logs
-source_dir = '/home/supybot/mantisbot/logs/ChannelLogger'
+source_dir = '/tmp/ChannelLogger'
 
 # Web server directory from which the html pages are served
-target_dir = '/srv/www/irclogs'
+target_dir = '/tmp/irclogs'
 
 # Regex for IRC logs archives to process
-regexstr_channel = '(?:mantis)'
+regexstr_channel = '(?:mantishelp)'
 
 # ---------------------------------------------------------------------
 
@@ -84,30 +86,33 @@ def convert_logs(source):
     # Building a list of channels to generate index page later
     channels = dict()
 
+    regex_channel = re.compile(regexstr_channel)
+
     # The directories in source are our logged channels
-    for channel in next(os.walk(source))[1]:
+    dirs = [d for d in Path(source).iterdir() if d.is_dir()]
+    for channel in sorted(dirs):
         path_src_channel = path.join(source, channel)
-        channels[channel] = set()
+        channels[channel.name] = set()
 
         # Skip if channel not matching spec
-        regex_channel = re.compile(regexstr_channel)
-        if not regex_channel.match(channel):
+        if not regex_channel.match(channel.name):
+            print(f"Skipping #{channel.name}")
             continue
 
-        print("Processing channel #%s " % channel)
+        print("Processing channel #%s " % channel.name)
 
-        # Check for presence of subdirectories
-        dirlist = frozenset(next(os.walk(path_src_channel))[1])
-        if dirlist:
+        # Check for presence of subdirectories (= years)
+        subdirs = [d for d in channel.iterdir() if d.is_dir()]
+        if subdirs:
             # Found some (directories.timestamp is True), process them
-            for subdir in dirlist:
-                channels[channel].add(subdir)
-                print("\t%s:" % subdir, end=' ')
-                run_logs2html(channel, path.join(path_src_channel, subdir))
+            for year in sorted(subdirs):
+                channels[channel.name].add(year.name)
+                print("\t%s:" % year.name, end=' ')
+                run_logs2html(channel.name, year)
         else:
             # Empty dirlist = no dir rotation setup, all files are here
             print("\t", end=' ')
-            run_logs2html(channel, path_src_channel)
+            run_logs2html(channel, channel)
 
     print("html files generation completed")
     print()
